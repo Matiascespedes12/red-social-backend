@@ -1,6 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import * as bcrypt from 'bcrypt';
+import { isValidObjectId, Model } from 'mongoose';
+import { RegisterDto } from '../auth/dto/register.dto';
 import { User, UserDocument } from './schemas/user.schema';
 
 @Injectable()
@@ -25,5 +32,56 @@ export class UsersService {
     return this.userModel
       .findOne({ $or: [{ correo: correo.toLowerCase() }, { nombreUsuario }] })
       .exec();
+  }
+
+  async listar(offset = 0, limit = 10) {
+    const [items, total] = await Promise.all([
+      this.userModel
+        .find()
+        .select('-password')
+        .sort({ createdAt: -1 })
+        .skip(offset)
+        .limit(limit),
+      this.userModel.countDocuments(),
+    ]);
+    return { items, total };
+  }
+
+  async crearDesdeAdmin(dto: RegisterDto, perfil: string | undefined, imagenUrl?: string) {
+    const perfilFinal = perfil || 'usuario';
+    if (!['usuario', 'administrador'].includes(perfilFinal)) {
+      throw new BadRequestException('El perfil debe ser usuario o administrador');
+    }
+    if (dto.password !== dto.repetirPassword) {
+      throw new BadRequestException('Las contraseñas no coinciden');
+    }
+    if (await this.existe(dto.correo, dto.nombreUsuario)) {
+      throw new ConflictException('El correo o el nombre de usuario ya existen');
+    }
+    const { repetirPassword, ...resto } = dto;
+    const hash = await bcrypt.hash(dto.password, 10);
+    const user = await this.create({
+      ...resto,
+      fechaNacimiento: new Date(dto.fechaNacimiento),
+      password: hash,
+      imagenPerfil: imagenUrl,
+      perfil: perfilFinal,
+    });
+    const { password, ...sinPassword } = user.toObject();
+    return sinPassword;
+  }
+
+  async cambiarEstado(id: string, activo: boolean, solicitanteId: string) {
+    if (!isValidObjectId(id)) {
+      throw new BadRequestException('El id de usuario no es válido');
+    }
+    if (!activo && id === solicitanteId) {
+      throw new BadRequestException('No podés deshabilitarte a vos mismo');
+    }
+    const user = await this.userModel
+      .findByIdAndUpdate(id, { activo }, { new: true })
+      .select('-password');
+    if (!user) throw new NotFoundException('El usuario no existe');
+    return user;
   }
 }

@@ -12,3 +12,6 @@ export class Comentario {
 }
 
 export const ComentarioSchema = SchemaFactory.createForClass(Comentario);
+
+
+

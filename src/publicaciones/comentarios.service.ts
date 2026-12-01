@@ -74,3 +74,6 @@ export class ComentariosService {
     return comentario.populate('usuario', 'nombreUsuario imagenPerfil');
   }
 }
+
+
+

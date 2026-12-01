@@ -77,3 +77,8 @@ export class PublicacionesController {
     return this.publicacionesService.eliminar(id, req.user);
   }
 }
+
+
+
+
+
