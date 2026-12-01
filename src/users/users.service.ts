@@ -11,6 +11,10 @@ export class UsersService {
     return this.userModel.create(data);
   }
 
+  findById(id: string) {
+    return this.userModel.findById(id).exec();
+  }
+
   findByCorreoOrUsuario(valor: string) {
     return this.userModel
       .findOne({ $or: [{ correo: valor.toLowerCase() }, { nombreUsuario: valor }] })

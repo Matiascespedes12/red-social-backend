@@ -55,4 +55,27 @@ export class AuthService {
     }
     return this.armarRespuesta(user);
   }
+
+  private async usuarioDelToken(userId: string) {
+    const user = await this.usersService.findById(userId);
+    if (!user || !user.activo) {
+      throw new UnauthorizedException('El usuario del token no existe o está deshabilitado');
+    }
+    return user;
+  }
+
+  async autorizar(userId: string) {
+    const user = await this.usuarioDelToken(userId);
+    const { password, ...sinPassword } = user.toObject();
+    return sinPassword;
+  }
+
+  async refrescar(userId: string) {
+    const user = await this.usuarioDelToken(userId);
+    const token = await this.jwtService.signAsync({
+      sub: String(user._id),
+      perfil: user.perfil,
+    });
+    return { token };
+  }
 }

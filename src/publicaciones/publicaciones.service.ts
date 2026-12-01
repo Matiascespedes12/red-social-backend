@@ -59,6 +59,15 @@ export class PublicacionesService {
     }
   }
 
+  async obtener(id: string) {
+    this.validarId(id);
+    const pub = await this.publicacionModel
+      .findOne({ _id: id, activo: true })
+      .populate('usuario', 'nombreUsuario imagenPerfil');
+    if (!pub) throw new NotFoundException('La publicación no existe');
+    return pub;
+  }
+
   async darMeGusta(id: string, usuarioId: string) {
     this.validarId(id);
     const pub = await this.publicacionModel.findOneAndUpdate(

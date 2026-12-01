@@ -57,6 +57,11 @@ export class PublicacionesController {
     );
   }
 
+  @Get(':id')
+  obtener(@Param('id') id: string) {
+    return this.publicacionesService.obtener(id);
+  }
+
   @Post(':id/me-gusta')
   darMeGusta(@Param('id') id: string, @Req() req: any) {
     return this.publicacionesService.darMeGusta(id, req.user.sub);

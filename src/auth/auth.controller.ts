@@ -1,8 +1,18 @@
-import { Body, Controller, HttpCode, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 
@@ -30,4 +40,20 @@ export class AuthController {
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
+
+  @Post('autorizar')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  autorizar(@Req() req: any) {
+    return this.authService.autorizar(req.user.sub);
+  }
+
+  @Post('refrescar')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  refrescar(@Req() req: any) {
+    return this.authService.refrescar(req.user.sub);
+  }
 }
+
+
