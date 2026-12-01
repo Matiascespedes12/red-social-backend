@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { EstadisticasService } from '../estadisticas/estadisticas.service';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -16,6 +17,7 @@ export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private estadisticas: EstadisticasService,
   ) {}
 
   private async armarRespuesta(user: any) {
@@ -53,6 +55,7 @@ export class AuthService {
     if (!user.activo) {
       throw new ForbiddenException('Tu usuario está deshabilitado');
     }
+    await this.estadisticas.registrarIngreso(String(user._id));
     return this.armarRespuesta(user);
   }
 
@@ -79,5 +82,3 @@ export class AuthService {
     return { token };
   }
 }
-
-

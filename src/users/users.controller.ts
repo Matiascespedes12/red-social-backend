@@ -1,9 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
-  Patch,
   Post,
   Query,
   Req,
@@ -48,12 +48,12 @@ export class UsersController {
     return this.usersService.crearDesdeAdmin(dto, perfil, url);
   }
 
-  @Patch(':id/baja')
+  @Delete(':id')
   baja(@Param('id') id: string, @Req() req: any) {
     return this.usersService.cambiarEstado(id, false, req.user.sub);
   }
 
-  @Patch(':id/alta')
+  @Post(':id/alta')
   alta(@Param('id') id: string, @Req() req: any) {
     return this.usersService.cambiarEstado(id, true, req.user.sub);
   }

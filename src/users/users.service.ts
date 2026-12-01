@@ -34,6 +34,15 @@ export class UsersService {
       .exec();
   }
 
+  async perfilPublico(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new BadRequestException('El id de usuario no es válido');
+    }
+    const user = await this.userModel.findById(id).select('-password');
+    if (!user) throw new NotFoundException('El usuario no existe');
+    return user;
+  }
+
   async listar(offset = 0, limit = 10) {
     const [items, total] = await Promise.all([
       this.userModel
