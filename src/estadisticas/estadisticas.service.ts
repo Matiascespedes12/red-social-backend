@@ -21,12 +21,15 @@ export class EstadisticasService {
   ) {}
 
   async registrarIngreso(usuarioId: string) {
-    await this.ingresoModel.create({ usuario: usuarioId });
+    await this.ingresoModel.create({ usuario: new Types.ObjectId(usuarioId) });
   }
 
   async registrarVisita(visitanteId: string, visitadoId: string) {
     if (String(visitanteId) === String(visitadoId)) return;
-    await this.visitaModel.create({ visitante: visitanteId, visitado: visitadoId });
+    await this.visitaModel.create({
+      visitante: new Types.ObjectId(visitanteId),
+      visitado: new Types.ObjectId(visitadoId),
+    });
   }
 
   private rango(desde?: string, hasta?: string) {
