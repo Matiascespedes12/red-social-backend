@@ -9,29 +9,20 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { opcionesImagen, subirImagen } from '../common/imagenes';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('registro')
-  @UseInterceptors(
-    FileInterceptor('imagen', {
-      storage: diskStorage({
-        destination: './uploads/perfiles',
-        filename: (_req, file, cb) =>
-          cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${extname(file.originalname)}`),
-      }),
-    }),
-  )
-  registro(@Body() dto: RegisterDto, @UploadedFile() file?: Express.Multer.File) {
-    const url = file ? `/uploads/perfiles/${file.filename}` : undefined;
+  @UseInterceptors(FileInterceptor('imagen', opcionesImagen))
+  async registro(@Body() dto: RegisterDto, @UploadedFile() file?: Express.Multer.File) {
+    const url = await subirImagen(file, 'perfiles');
     return this.authService.registro(dto, url);
   }
 
@@ -55,5 +46,3 @@ export class AuthController {
     return this.authService.refrescar(req.user.sub);
   }
 }
-
-

@@ -12,12 +12,11 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { AdminGuard } from '../auth/admin.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RegisterDto } from '../auth/dto/register.dto';
 import { UsersService } from './users.service';
+import { opcionesImagen, subirImagen } from '../common/imagenes';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, AdminGuard)
@@ -30,21 +29,13 @@ export class UsersController {
   }
 
   @Post()
-  @UseInterceptors(
-    FileInterceptor('imagen', {
-      storage: diskStorage({
-        destination: './uploads/perfiles',
-        filename: (_req, file, cb) =>
-          cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${extname(file.originalname)}`),
-      }),
-    }),
-  )
-  crear(
+  @UseInterceptors(FileInterceptor('imagen', opcionesImagen))
+  async crear(
     @Body() dto: RegisterDto,
     @Body('perfil') perfil?: string,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const url = file ? `/uploads/perfiles/${file.filename}` : undefined;
+    const url = await subirImagen(file, 'perfiles');
     return this.usersService.crearDesdeAdmin(dto, perfil, url);
   }
 

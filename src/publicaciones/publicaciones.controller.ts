@@ -12,10 +12,9 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PublicacionesService } from './publicaciones.service';
+import { opcionesImagen, subirImagen } from '../common/imagenes';
 
 @Controller('publicaciones')
 @UseGuards(JwtAuthGuard)
@@ -23,22 +22,14 @@ export class PublicacionesController {
   constructor(private publicacionesService: PublicacionesService) {}
 
   @Post()
-  @UseInterceptors(
-    FileInterceptor('imagen', {
-      storage: diskStorage({
-        destination: './uploads/publicaciones',
-        filename: (_req, file, cb) =>
-          cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}${extname(file.originalname)}`),
-      }),
-    }),
-  )
-  crear(
+  @UseInterceptors(FileInterceptor('imagen', opcionesImagen))
+  async crear(
     @Req() req: any,
     @Body('titulo') titulo: string,
     @Body('mensaje') mensaje: string,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    const url = file ? `/uploads/publicaciones/${file.filename}` : undefined;
+    const url = await subirImagen(file, 'publicaciones');
     return this.publicacionesService.crear(req.user.sub, titulo, mensaje, url);
   }
 
@@ -77,8 +68,3 @@ export class PublicacionesController {
     return this.publicacionesService.eliminar(id, req.user);
   }
 }
-
-
-
-
-
