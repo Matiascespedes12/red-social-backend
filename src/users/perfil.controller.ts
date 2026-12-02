@@ -1,6 +1,18 @@
-import { Controller, Get, Param, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { EstadisticasService } from '../estadisticas/estadisticas.service';
+import { opcionesImagen, subirImagen } from '../common/imagenes';
 import { UsersService } from './users.service';
 
 @Controller('perfil')
@@ -10,6 +22,26 @@ export class PerfilController {
     private usersService: UsersService,
     private estadisticas: EstadisticasService,
   ) {}
+
+  @Patch('me')
+  @UseInterceptors(FileInterceptor('imagen', opcionesImagen))
+  async editar(
+    @Req() req: any,
+    @Body() body: any,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    const url = await subirImagen(file, 'perfiles');
+    return this.usersService.actualizarPerfil(
+      req.user.sub,
+      {
+        nombre: body.nombre,
+        apellido: body.apellido,
+        descripcion: body.descripcion,
+        fechaNacimiento: body.fechaNacimiento,
+      },
+      url,
+    );
+  }
 
   @Get(':id')
   async ver(@Param('id') id: string, @Req() req: any) {

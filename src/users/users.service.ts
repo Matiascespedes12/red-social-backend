@@ -80,6 +80,34 @@ export class UsersService {
     return sinPassword;
   }
 
+  async actualizarPerfil(
+    id: string,
+    datos: { nombre?: string; apellido?: string; descripcion?: string; fechaNacimiento?: string },
+    imagenUrl?: string,
+  ) {
+    const cambios: Record<string, any> = {};
+    for (const campo of ['nombre', 'apellido'] as const) {
+      const valor = datos[campo]?.trim();
+      if (datos[campo] !== undefined) {
+        if (!valor) throw new BadRequestException(`El campo ${campo} no puede estar vacío`);
+        cambios[campo] = valor;
+      }
+    }
+    if (datos.descripcion !== undefined) cambios.descripcion = datos.descripcion.trim();
+    if (datos.fechaNacimiento) {
+      const fecha = new Date(datos.fechaNacimiento);
+      if (isNaN(fecha.getTime())) throw new BadRequestException('La fecha de nacimiento no es válida');
+      cambios.fechaNacimiento = fecha;
+    }
+    if (imagenUrl) cambios.imagenPerfil = imagenUrl;
+
+    const user = await this.userModel
+      .findByIdAndUpdate(id, cambios, { new: true })
+      .select('-password');
+    if (!user) throw new NotFoundException('El usuario no existe');
+    return user;
+  }
+
   async cambiarEstado(id: string, activo: boolean, solicitanteId: string) {
     if (!isValidObjectId(id)) {
       throw new BadRequestException('El id de usuario no es válido');
