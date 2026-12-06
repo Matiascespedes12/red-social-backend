@@ -108,6 +108,19 @@ export class UsersService {
     return user;
   }
 
+  async listarParaCompartir(excluirId: string, buscar?: string) {
+    const filtro: any = { activo: true, _id: { $ne: excluirId } };
+    if (buscar?.trim()) {
+      const texto = buscar.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filtro.nombreUsuario = { $regex: texto, $options: 'i' };
+    }
+    return this.userModel
+      .find(filtro)
+      .select('nombreUsuario nombre apellido imagenPerfil')
+      .sort({ nombreUsuario: 1 })
+      .limit(50);
+  }
+
   async cambiarEstado(id: string, activo: boolean, solicitanteId: string) {
     if (!isValidObjectId(id)) {
       throw new BadRequestException('El id de usuario no es válido');

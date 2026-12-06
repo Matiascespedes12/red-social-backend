@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Patch,
+  Query,
   Req,
   UploadedFile,
   UseGuards,
@@ -22,6 +23,11 @@ export class PerfilController {
     private usersService: UsersService,
     private estadisticas: EstadisticasService,
   ) {}
+
+  @Get()
+  listarParaCompartir(@Req() req: any, @Query('buscar') buscar?: string) {
+    return this.usersService.listarParaCompartir(req.user.sub, buscar);
+  }
 
   @Patch('me')
   @UseInterceptors(FileInterceptor('imagen', opcionesImagen))

@@ -15,3 +15,4 @@ export class RegisterDto {
   @IsDateString() fechaNacimiento: string;
   @IsOptional() @IsString() descripcion?: string;
 }
+

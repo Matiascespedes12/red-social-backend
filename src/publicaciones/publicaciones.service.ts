@@ -36,10 +36,12 @@ export class PublicacionesService {
       }
       filtro.usuario = usuario;
     }
-    const sort: any =
-      orden === 'meGusta'
-        ? { cantidadMeGusta: -1, createdAt: -1 }
-        : { createdAt: -1 };
+    const ordenes: Record<string, any> = {
+      meGusta: { cantidadMeGusta: -1, createdAt: -1 },
+      guardados: { cantidadGuardados: -1, createdAt: -1 },
+      compartidos: { cantidadCompartidos: -1, createdAt: -1 },
+    };
+    const sort = ordenes[orden ?? ""] ?? { createdAt: -1 };
 
     const [items, total] = await Promise.all([
       this.publicacionModel
