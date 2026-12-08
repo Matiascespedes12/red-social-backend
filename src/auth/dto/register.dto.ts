@@ -1,10 +1,17 @@
+import { Transform } from 'class-transformer';
 import { IsDateString, IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MinLength } from 'class-validator';
+import { recortar } from '../../common/recortar';
 
 export class RegisterDto {
-  @IsString() @IsNotEmpty() nombre: string;
-  @IsString() @IsNotEmpty() apellido: string;
-  @IsEmail() correo: string;
-  @IsString() @MinLength(3) nombreUsuario: string;
+  @Transform(recortar) @IsString() @IsNotEmpty({ message: 'El nombre no puede estar vacío' }) nombre: string;
+  @Transform(recortar) @IsString() @IsNotEmpty({ message: 'El apellido no puede estar vacío' }) apellido: string;
+  @Transform(recortar) @IsEmail() correo: string;
+
+  @Transform(recortar)
+  @IsString()
+  @MinLength(3, { message: 'El nombre de usuario debe tener al menos 3 caracteres' })
+  @Matches(/^\S+$/, { message: 'El nombre de usuario no puede tener espacios' })
+  nombreUsuario: string;
 
   @IsString()
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
@@ -13,6 +20,5 @@ export class RegisterDto {
 
   @IsString() repetirPassword: string;
   @IsDateString() fechaNacimiento: string;
-  @IsOptional() @IsString() descripcion?: string;
+  @Transform(recortar) @IsOptional() @IsString() descripcion?: string;
 }
-
